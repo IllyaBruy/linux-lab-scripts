@@ -10,7 +10,7 @@ services:
       - "8080:8080"
       - "50000:50000"
     volumes:
-      - jenkins_home:/var/jenkins_home
+      - ${JENKINS_HOME_DIR}:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - jenkins-net
@@ -28,8 +28,32 @@ services:
     networks:
       - jenkins-net
 
-volumes:
-  jenkins_home:
+  jenkins-agent-deb:
+    build: ./jenkins/agent-deb
+    container_name: jenkins-agent-deb
+    restart: unless-stopped
+    depends_on:
+      - jenkins-master
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080
+      - JENKINS_AGENT_NAME=agent-2
+      - JENKINS_SECRET=${JENKINS_SECRET_2}
+    networks:
+      - jenkins-net
+
+  jenkins-proxy:
+    image: nginx:alpine
+    container_name: jenkins-proxy
+    restart: unless-stopped
+    depends_on:
+      - jenkins-master
+    ports:
+      - "443:443"
+    volumes:
+      - ./jenkins/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./jenkins/nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - jenkins-net
 
 networks:
   jenkins-net:
