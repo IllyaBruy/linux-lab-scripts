@@ -9,8 +9,10 @@ services:
     ports:
       - "8080:8080"
       - "50000:50000"
+    environment:
+      - JENKINS_HOME=${JENKINS_HOME_DIR}
     volumes:
-      - ${JENKINS_HOME_DIR}:/var/jenkins_home
+      - ${JENKINS_HOME_DIR}:${JENKINS_HOME_DIR}
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - jenkins-net
